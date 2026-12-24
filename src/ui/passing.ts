@@ -1,4 +1,5 @@
 /** The pass itself: Santa, receiver's name, timer, meter and the "Got him" button. */
+import { setSnoreStage } from '../audio';
 import { config } from '../config';
 import { type SantaStage, santaStage, stepMeter } from '../detector';
 import type { MotionSensor } from '../sensor';
@@ -44,8 +45,7 @@ export function passingScreen(opts: {
       h(
         'section',
         { class: 'screen passing' },
-        h('p', { class: 'lede' }, 'Passing to'),
-        h('h1', { class: 'big-name' }, opts.receiver),
+        h('p', { class: 'lede passing-to' }, 'Passing to ', h('strong', {}, opts.receiver)),
         santa.el,
         meterBar,
         timer,
@@ -53,6 +53,7 @@ export function passingScreen(opts: {
       ),
     );
     announce(`Passing to ${opts.receiver}`);
+    setSnoreStage(0);
 
     const end = (fn: () => void) => {
       if (!live) return;
@@ -81,6 +82,7 @@ export function passingScreen(opts: {
       if (next !== stage) {
         stage = next;
         santa.setStage(stage);
+        setSnoreStage(stage);
         opts.onStage?.(stage);
         if (STAGE_ANNOUNCE[stage]) announce(STAGE_ANNOUNCE[stage]!);
       }
@@ -96,6 +98,7 @@ export function passingScreen(opts: {
     document.addEventListener('visibilitychange', onVisibility);
 
     function cleanup() {
+      setSnoreStage(null);
       cancelAnimationFrame(raf);
       unsub();
       gotHim.destroy();

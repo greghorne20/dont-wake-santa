@@ -45,7 +45,7 @@ export function mountDebug(hooks: DebugHooks): void {
   let lastRecording: MotionSample[] | null = null;
 
   const readout = h('pre', { class: 'dbg-readout' });
-  const canvas = h('canvas', { class: 'dbg-graph', height: 110 });
+  const canvas = h('canvas', { class: 'dbg-graph', height: 90 });
   const out = h('textarea', { class: 'dbg-out allow-select', readonly: true, rows: 4, hidden: true });
   const msg = h('span', { class: 'dbg-msg' });
 
@@ -130,13 +130,22 @@ export function mountDebug(hooks: DebugHooks): void {
     out,
   );
 
-  const toggle = h('button', { class: 'dbg-toggle', type: 'button' }, 'debug ▾');
-  const panel = h('div', { class: 'dbg-panel' }, readout, canvas, controls);
+  // Readout and graph let taps through to the game; controls open on demand.
+  const panel = h('div', { class: 'dbg-panel' }, readout, canvas);
+  controls.hidden = true;
+  const toggle = h('button', { class: 'dbg-toggle', type: 'button' }, 'controls ▸');
+  const hideBtn = h('button', { class: 'dbg-toggle', type: 'button' }, 'hide');
   toggle.addEventListener('click', () => {
-    panel.hidden = !panel.hidden;
-    toggle.textContent = panel.hidden ? 'debug ▸' : 'debug ▾';
+    controls.hidden = !controls.hidden;
+    toggle.textContent = controls.hidden ? 'controls ▸' : 'controls ▾';
   });
-  document.body.append(h('div', { class: 'dbg' }, toggle, panel));
+  hideBtn.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+    if (panel.hidden) controls.hidden = true;
+    hideBtn.textContent = panel.hidden ? 'debug' : 'hide';
+    toggle.hidden = panel.hidden;
+  });
+  document.body.append(h('div', { class: 'dbg' }, h('div', { class: 'dbg-bar' }, toggle, hideBtn), panel, controls));
 
   sensor.subscribe((r, s) => {
     history.push({ t: r.t, a: r.a, meter: hooks.getMeter() });
@@ -205,7 +214,7 @@ export function mountDebug(hooks: DebugHooks): void {
   };
 
   const frame = () => {
-    if (!panel.hidden) {
+    if (!panel.hidden || !controls.hidden) {
       const r = sensor.last;
       const s = sensor.lastSample;
       const meter = hooks.getMeter();

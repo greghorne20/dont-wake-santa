@@ -13,7 +13,13 @@ import { errorScreen, type SensorProblem } from './ui/error';
 import { passingScreen } from './ui/passing';
 import { setupScreen } from './ui/setup';
 import { titleScreen } from './ui/title';
-import { caughtScreen, instructionScreen, readyScreen, winnerScreen, wokeScreen } from './ui/turn';
+import { caughtScreen } from './ui/caught';
+import { instructionScreen } from './ui/instruction';
+import { mountMuteButton } from './ui/mute';
+import { readyScreen } from './ui/ready';
+import { mountScene } from './ui/scene';
+import { winnerScreen } from './ui/winner';
+import { wokeScreen } from './ui/woke';
 
 const root = document.getElementById('app')!;
 const debugMode = new URLSearchParams(location.search).has('debug');
@@ -173,6 +179,8 @@ function handleStart(): void {
 }
 
 suppressGestures();
+mountScene();
+mountMuteButton();
 show(titleScreen({ desktop: isLikelyDesktop(), allowDesktop: debugMode, onStart: handleStart }));
 
 if (debugMode) {

@@ -14,7 +14,7 @@ export function createHoldButton(opts: {
   onHoldChange?: (holding: boolean) => void;
   onComplete: () => void;
 }): HoldButton {
-  const fill = h('span', { class: 'hold-fill', 'aria-hidden': 'true' });
+  const fill = h('span', { class: 'hold-fill', 'aria-hidden': 'true' }, opts.label);
   const el = h('button', { class: 'hold-btn', type: 'button' }, fill, h('span', { class: 'hold-label' }, opts.label));
   el.setAttribute('aria-label', `${opts.label}: press and hold`);
 
