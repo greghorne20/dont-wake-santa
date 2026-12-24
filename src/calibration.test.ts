@@ -31,13 +31,14 @@ describe('deadZoneFromStill', () => {
 
 describe('gainScaleFromShake', () => {
   it('a typical shake lands near 1', () => {
-    expect(gainScaleFromShake([1, 3, 8, 4])).toEqual({ ok: true, peak: 8, gainScale: 1 });
+    expect(gainScaleFromShake([1, 3, 5, 4])).toEqual({ ok: true, peak: 5, gainScale: 1 });
   });
   it('a violent shake clamps to the minimum', () => {
     expect(gainScaleFromShake([30, 10])).toMatchObject({ ok: true, gainScale: 0.6 });
   });
   it('a soft shake clamps to the maximum', () => {
     expect(gainScaleFromShake([2.5])).toMatchObject({ ok: true, gainScale: 1.6 });
+    expect(gainScaleFromShake([4])).toMatchObject({ ok: true, gainScale: 1.25 });
   });
   it('asks to try again under 2', () => {
     expect(gainScaleFromShake([0.5, 1.9])).toEqual({ ok: false, peak: 1.9 });
@@ -70,7 +71,7 @@ describe('Calibrator', () => {
     feed(c, 13_000, 13_100, () => 0.8);
     expect(c.phase).toBe('shake');
     expect(c.deadZone).toBeCloseTo(1.2);
-    feed(c, 13_100, 15_200, (t) => (t > 14_000 && t < 14_100 ? 10 : 0.5));
+    feed(c, 13_100, 15_200, (t) => (t > 14_000 && t < 14_100 ? 6.25 : 0.5));
     expect(c.phase).toBe('done');
     expect(c.result).toEqual({ deadZone: expect.closeTo(1.2), gainScale: 0.8 });
   });
@@ -84,7 +85,7 @@ describe('Calibrator', () => {
     c.push(50, 5300); // ignored while waiting for retry
     c.retryShake();
     expect(c.phase).toBe('shake');
-    feed(c, 6000, 8100, (t) => (t > 7000 && t < 7050 ? 4 : 0.3));
+    feed(c, 6000, 8100, (t) => (t > 7000 && t < 7050 ? 2.5 : 0.3));
     expect(c.phase).toBe('done');
     expect(c.result).toEqual({ deadZone: 1.0, gainScale: 1.6 });
   });

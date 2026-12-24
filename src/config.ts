@@ -10,8 +10,11 @@ export const config = {
     maxDt: 0.1,
     /** Acceleration below this is free, m/s^2. Replaced by calibration. */
     deadZone: 1.2,
-    /** Meter points per (m/s^2 above dead zone) per second. */
-    gain: 22,
+    /**
+     * Meter points per (m/s^2 above dead zone) per second. Tuned from a real Android
+     * recording (src/fixtures/android-handling.ts): hand movement peaks around 3-5 m/s^2.
+     */
+    gain: 70,
     /** Per-phone gain multiplier. Replaced by calibration. */
     gainScale: 1.0,
     /** Meter points drained per second. */
@@ -33,7 +36,7 @@ export const config = {
     deadZoneMin: 1.0,
     deadZoneMax: 2.5,
     /** gainScale = clamp(targetPeak / peak, gainScaleMin, gainScaleMax) */
-    targetPeak: 8,
+    targetPeak: 5,
     gainScaleMin: 0.6,
     gainScaleMax: 1.6,
     /** A shake peak under this asks the player to try again, m/s^2. */
@@ -70,7 +73,7 @@ export const config = {
   },
 
   storageKeys: {
-    calibration: 'dws.calibration.v1',
+    calibration: 'dws.calibration.v2',
     players: 'dws.players.v1',
     muted: 'dws.muted.v1',
   },

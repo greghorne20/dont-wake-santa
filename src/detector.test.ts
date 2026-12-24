@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { config } from './config';
 import { MotionFilter, type MeterParams, type MotionSample, lapMultiplier, santaStage, stepMeter } from './detector';
+import { ANDROID_HANDLING } from './fixtures/android-handling';
 
 const params: MeterParams = {
   deadZone: config.motion.deadZone,
@@ -31,8 +32,11 @@ function stillNoise(seed = 1): Signal {
   return () => [(r() - 0.5) * 0.6, (r() - 0.5) * 0.6, (r() - 0.5) * 0.6];
 }
 
-/** Half-sine pulse along x of `peak` m/s^2 lasting `ms`, starting at `startSec`, on top of `base`. */
-function jolt(base: Signal, startSec: number, peak = 20, ms = 200): Signal {
+/**
+ * Half-sine pulse along x of `peak` m/s^2 lasting `ms`, starting at `startSec`, on top of `base`.
+ * Real phones show hard hand jolts of roughly 5-6 m/s^2 (see fixtures/android-handling.ts).
+ */
+function jolt(base: Signal, startSec: number, peak = 6, ms = 200): Signal {
   return (t) => {
     const v = base(t);
     const u = (t - startSec) / (ms / 1000);
@@ -169,6 +173,35 @@ describe('detector', () => {
     const full = run(jolt(stillNoise(), 1), 60, 3).peak;
     const half = run(jolt(stillNoise(), 1), 60, 3, { p: { ...params, motionFactor: 0.5 } }).peak;
     expect(half).toBeLessThan(full * 0.6);
+  });
+});
+
+describe('real Android recording', () => {
+  function replay(untilMs = Infinity) {
+    const f = new MotionFilter();
+    let meter = 0;
+    let peak = 0;
+    for (const [t, x, y, z] of ANDROID_HANDLING) {
+      if (t >= untilMs) break;
+      const r = f.push({ t, acc: { x, y, z }, accG: null });
+      meter = stepMeter(meter, r.a, r.dt, params);
+      peak = Math.max(peak, meter);
+    }
+    return peak;
+  }
+
+  it('holding still stays at 0', () => {
+    expect(replay(1800)).toBe(0);
+  });
+
+  it('moderate jiggling stirs him without waking him', () => {
+    const p = replay(4200);
+    expect(p).toBeGreaterThan(20);
+    expect(p).toBeLessThan(60);
+  });
+
+  it('the vigorous handling wakes him', () => {
+    expect(replay()).toBe(100);
   });
 });
 
